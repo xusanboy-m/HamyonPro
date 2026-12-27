@@ -56,7 +56,7 @@ cardsRouter.post('/', async (req: AuthRequest, res, next) => {
 
 cardsRouter.patch('/:id/freeze', async (req: AuthRequest, res, next) => {
   try {
-    const existing = await prisma.card.findFirst({ where: { id: req.params.id, userId: req.userId } });
+    const existing = await prisma.card.findFirst({ where: { id: String(req.params.id), userId: req.userId } });
     if (!existing) { res.status(404).json({ error: 'Karta topilmadi' }); return; }
     const updated = await prisma.card.update({ where: { id: existing.id }, data: { isFrozen: !existing.isFrozen } });
     res.json(toJsonSafe(updated));
@@ -65,7 +65,7 @@ cardsRouter.patch('/:id/freeze', async (req: AuthRequest, res, next) => {
 
 cardsRouter.patch('/:id/primary', async (req: AuthRequest, res, next) => {
   try {
-    const existing = await prisma.card.findFirst({ where: { id: req.params.id, userId: req.userId } });
+    const existing = await prisma.card.findFirst({ where: { id: String(req.params.id), userId: req.userId } });
     if (!existing) { res.status(404).json({ error: 'Karta topilmadi' }); return; }
     const updated = await prisma.$transaction(async (tx) => {
       await tx.card.updateMany({ where: { userId: req.userId }, data: { isPrimary: false } });

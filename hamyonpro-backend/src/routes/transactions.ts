@@ -74,7 +74,7 @@ transactionsRouter.post('/', async (req: AuthRequest, res, next) => {
 
 transactionsRouter.delete('/:id', async (req: AuthRequest, res, next) => {
   try {
-    const existing = await prisma.transaction.findFirst({ where: { id: req.params.id, userId: req.userId } });
+    const existing = await prisma.transaction.findFirst({ where: { id: String(req.params.id), userId: req.userId } });
     if (!existing) { res.status(404).json({ error: 'Tranzaksiya topilmadi' }); return; }
     await prisma.transaction.delete({ where: { id: existing.id } });
     res.status(204).send();

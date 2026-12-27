@@ -39,7 +39,7 @@ goalsRouter.post('/', async (req: AuthRequest, res, next) => {
 goalsRouter.post('/:id/contribute', async (req: AuthRequest, res, next) => {
   try {
     const { amountUzs } = z.object({ amountUzs: z.number().int().min(1000) }).parse(req.body);
-    const existing = await prisma.goal.findFirst({ where: { id: req.params.id, userId: req.userId } });
+    const existing = await prisma.goal.findFirst({ where: { id: String(req.params.id), userId: req.userId } });
     if (!existing) { res.status(404).json({ error: 'Maqsad topilmadi' }); return; }
     const updated = await prisma.goal.update({
       where: { id: existing.id },
