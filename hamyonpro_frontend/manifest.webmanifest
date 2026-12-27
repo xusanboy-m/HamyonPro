@@ -1,0 +1,18 @@
+{
+  "name": "HamyonPro — Toʻlov va Moliya",
+  "short_name": "HamyonPro",
+  "description": "Kartalar, P2P oʻtkazmalar, QR/NFC toʻlov va shaxsiy moliya boshqaruvi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

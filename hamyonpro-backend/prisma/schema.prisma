@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CardNetwork {
+  UZCARD
+  HUMO
+  VISA
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+model User {
+  id               String        @id @default(cuid())
+  fullName         String
+  phone            String        @unique
+  passwordHash     String
+  pinHash          String?
+  biometricEnabled Boolean       @default(false)
+  cashbackUzs      BigInt        @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  cards            Card[]
+  transactions     Transaction[]
+  budgets          Budget[]
+  goals            Goal[]
+  auditLogs        AuditLog[]
+}
+
+model Card {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  network     CardNetwork
+  maskedPan   String      // Never store raw full PAN without PCI DSS vault/tokenization
+  tokenRef    String      @unique
+  expiry      String      // MM/YY
+  balanceUzs  BigInt      @default(0)
+  isFrozen    Boolean     @default(false)
+  isPrimary   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  @@index([userId])
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        TransactionType
+  title       String
+  amountUzs   BigInt
+  feeUzs      BigInt          @default(0)
+  category    String
+  cardLabel   String?
+  occurredAt  DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+
+  @@index([userId, occurredAt])
+  @@index([userId, type])
+}
+
+model Budget {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   String
+  limitUzs   BigInt
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, category])
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  targetUzs   BigInt
+  currentUzs  BigInt   @default(0)
+  deadline    DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+}
